@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tarea - Dieta Balanceada</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- html2canvas para generar la imagen PNG -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        naranja: '#db6015',
+                        amarillo: '#f7be00',
+                        azuloscuro: '#244b5a',
+                        rojo: '#993921',
+                        fondoclaro: '#f0f8ff',
+                        blanco: '#ffffff'
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Tahoma', 'Geneva', 'Verdana', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #f0f8ff;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            touch-action: manipulation;
+        }
+
+        .card {
+            background-color: #ffffff;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(36, 75, 90, 0.15);
+            width: 90%;
+            max-width: 700px;
+            padding: 2.5rem;
+            border-top: 8px solid #db6015;
+            animation: fadeIn 0.4s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-opcion {
+            width: 100%;
+            text-align: left;
+            background-color: #ffffff;
+            color: #244b5a;
+            border: 2px solid #244b5a;
+            padding: 15px 20px;
+            border-radius: 12px;
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+            transition: all 0.2s;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .btn-opcion:hover, .btn-opcion:active {
+            background-color: #f0f8ff;
+            border-color: #db6015;
+            transform: scale(0.98);
+        }
+
+        .btn-primario {
+            background-color: #db6015;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.25rem;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            display: inline-block;
+        }
+
+        .btn-primario:hover, .btn-primario:active {
+            background-color: #993921;
+            transform: scale(0.95);
+        }
+
+        .btn-secundario {
+            background-color: #244b5a;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.25rem;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .btn-secundario:hover { background-color: #f7be00; color: #244b5a; }
+
+        .oculto { display: none !important; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 3px solid #f7be00;
+            border-radius: 12px;
+            font-size: 1.25rem;
+            color: #244b5a;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        input[type="text"]:focus {
+            border-color: #db6015;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background-color: #f7be00;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body class="text-azuloscuro font-sans antialiased">
+
+    <div class="card" id="contenedor-principal">
+        
+        <!-- PANTALLA DE INICIO -->
+        <div id="pantalla-inicio" class="text-center">
+            <span class="bg-amarillo text-azuloscuro px-4 py-1 rounded-full font-bold text-sm mb-4 inline-block">Ciencias Naturales • Tarea Evaluada</span>
+            <h1 class="text-4xl font-extrabold text-naranja mb-2">Comprobación de Aprendizaje</h1>
+            <h2 class="text-2xl font-bold text-azuloscuro mb-6">Dieta balanceada (Valor: 4 pts)</h2>
+            
+            <div class="text-6xl mb-6">📝🍎</div>
+            
+            <p class="text-lg text-gray-700 mb-8">
+                Responde 4 preguntas para demostrar lo que aprendiste. Al finalizar, podrás descargar tu reporte para enviarlo a tu tutor en Canvas.
+            </p>
+
+            <div class="max-w-md mx-auto mb-8 text-left">
+                <label for="nombreEstudiante" class="block font-bold mb-2 text-azuloscuro">Escribe tu nombre completo:</label>
+                <input type="text" id="nombreEstudiante" placeholder="Ej. Ana García" autocomplete="off">
+                <p id="errorNombre" class="text-red-500 font-bold mt-2 oculto">¡Por favor escribe tu nombre para comenzar!</p>
+            </div>
+
+            <button onclick="iniciarTarea()" class="btn-primario">Comenzar Tarea 🚀</button>
+        </div>
+
+        <!-- CONTENEDOR DE PREGUNTAS -->
+        <div id="pantalla-preguntas" class="oculto">
+            <!-- Barra de progreso -->
+            <div class="flex justify-between items-center mb-2">
+                <span class="font-bold text-gray-500" id="texto-progreso">Pregunta 1 de 4</span>
+                <span class="font-bold text-naranja">Valor: 1 pt</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="barra-progreso"></div>
+            </div>
+
+            <!-- Pregunta 1 -->
+            <div id="pregunta-1" class="pregunta-slide">
+                <h3 class="text-2xl font-bold text-azuloscuro mb-6">1. ¿Qué grupo de alimentos nos proporciona vitaminas y minerales para crear un "escudo protector" contra las enfermedades?</h3>
+                <button onclick="responder(1, true, 'Verduras y Frutas')" class="btn-opcion"><span class="text-3xl">🥦</span> Verduras y Frutas</button>
+                <button onclick="responder(1, false, 'Cereales y Tubérculos')" class="btn-opcion"><span class="text-3xl">🍞</span> Cereales y Tubérculos</button>
+                <button onclick="responder(1, false, 'Grasas y Dulces')" class="btn-opcion"><span class="text-3xl">🍩</span> Grasas y Dulces</button>
+            </div>
+
+            <!-- Pregunta 2 -->
+            <div id="pregunta-2" class="pregunta-slide oculto">
+                <h3 class="text-2xl font-bold text-azuloscuro mb-6">2. Verdadero o Falso: "Una dieta balanceada significa que debo dejar de comer por completo para estar saludable."</h3>
+                <button onclick="responder(2, false, 'Verdadero')" class="btn-opcion"><span class="text-3xl">✅</span> Verdadero, debo comer muy poco.</button>
+                <button onclick="responder(2, true, 'Falso')" class="btn-opcion"><span class="text-3xl">❌</span> Falso, significa comer cantidades adecuadas de los 3 grupos.</button>
+            </div>
+
+            <!-- Pregunta 3 -->
+            <div id="pregunta-3" class="pregunta-slide oculto">
+                <h3 class="text-2xl font-bold text-azuloscuro mb-6">3. Si vas a tener una clase de Educación Física y necesitas mucha energía para correr y saltar, ¿qué nutriente es tu mejor aliado?</h3>
+                <button onclick="responder(3, false, 'Proteínas (Origen Animal)')" class="btn-opcion"><span class="text-3xl">🍗</span> Proteínas (como el pollo y el huevo)</button>
+                <button onclick="responder(3, true, 'Carbohidratos (Cereales)')" class="btn-opcion"><span class="text-3xl">🥣</span> Carbohidratos (como la avena o el pan)</button>
+                <button onclick="responder(3, false, 'Ninguno')" class="btn-opcion"><span class="text-3xl">💧</span> Solo agua pura, no necesito comida.</button>
+            </div>
+
+            <!-- Pregunta 4 -->
+            <div id="pregunta-4" class="pregunta-slide oculto">
+                <h3 class="text-2xl font-bold text-azuloscuro mb-6">4. Analiza la siguiente comida: "Pescado a la plancha, arroz y ensalada de zanahoria". ¿Es una comida balanceada?</h3>
+                <button onclick="responder(4, false, 'No')" class="btn-opcion"><span class="text-3xl">👎</span> No, le faltan grasas y azúcares.</button>
+                <button onclick="responder(4, true, 'Sí')" class="btn-opcion"><span class="text-3xl">👍</span> Sí, porque tiene proteína (pescado), cereal (arroz) y verdura (zanahoria).</button>
+                <button onclick="responder(4, false, 'Faltan dulces')" class="btn-opcion"><span class="text-3xl">🍬</span> No, para ser sana le falta un dulce grande de postre.</button>
+            </div>
+        </div>
+
+        <!-- PANTALLA DE RESULTADOS -->
+        <div id="pantalla-resultados" class="oculto text-center">
+            <div id="icono-resultado" class="text-8xl mb-4">🏆</div>
+            <h2 class="text-4xl font-extrabold text-azuloscuro mb-2">¡Tarea Completada!</h2>
+            <p class="text-xl mb-6 text-gray-600">Buen trabajo, <span id="res-nombre" class="font-bold text-naranja"></span>.</p>
+            
+            <div class="bg-fondoclaro border-4 border-amarillo rounded-2xl p-6 mb-8 max-w-sm mx-auto">
+                <p class="text-lg font-bold text-gray-500 uppercase tracking-wide">Puntuación Final</p>
+                <p class="text-6xl font-black text-azuloscuro mt-2"><span id="puntuacion-final">0</span> <span class="text-2xl">/ 4</span></p>
+                <p class="text-naranja font-bold mt-2">puntos obtenidos</p>
+            </div>
+
+            <div class="bg-blue-50 border-l-4 border-azuloscuro p-4 text-left mb-8 rounded-r-lg">
+                <p class="font-bold text-azuloscuro mb-1">📢 Siguiente paso:</p>
+                <p class="text-gray-700">Descarga tu reporte haciendo clic en el botón de abajo y súbelo a la plataforma de Canvas para que tu tutor pueda calificarlo.</p>
+            </div>
+
+            <button onclick="descargarReporte()" class="btn-primario flex items-center justify-center gap-2 w-full md:w-auto mx-auto mb-4">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                Descargar Reporte (.png)
+            </button>
+            <button onclick="reiniciarTarea()" class="btn-secundario text-sm px-4 py-2 mt-4 hidden" id="btnReiniciar">Volver a intentar</button>
+        </div>
+
+    </div>
+
+    <!-- Contenedor oculto para el diseño visual del reporte en PNG -->
+    <div id="contenedor-reporte" style="position: absolute; left: -9999px; top: -9999px; width: 800px; background: #f0f8ff; padding: 40px;">
+        <div id="reporte-visual" style="background: white; border-top: 10px solid #db6015; border-radius: 20px; padding: 40px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); color: #244b5a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h1 style="color: #db6015; font-size: 32px; font-weight: 800; margin: 0; text-transform: uppercase;">Colegio Escolaris</h1>
+                <h2 style="font-size: 22px; font-weight: bold; margin: 10px 0; color: #244b5a;">Reporte de Tarea Evaluada</h2>
+            </div>
+            
+            <div style="background: #f0f8ff; border-radius: 12px; padding: 20px; margin-bottom: 30px; border: 2px solid #e2e8f0;">
+                <p style="margin: 5px 0; font-size: 16px;"><strong>Materia:</strong> Ciencias Naturales (4° Primaria)</p>
+                <p style="margin: 5px 0; font-size: 16px;"><strong>Tema:</strong> Dieta balanceada y su relación con la salud</p>
+                <p style="margin: 5px 0; font-size: 16px;"><strong>Estudiante:</strong> <span id="rep-nombre" style="font-size: 18px; color: #db6015; font-weight: bold;"></span></p>
+                <p style="margin: 5px 0; font-size: 16px;"><strong>Fecha de realización:</strong> <span id="rep-fecha"></span></p>
+            </div>
+            
+            <div style="text-align: center; margin-bottom: 35px;">
+                <p style="font-size: 18px; color: #64748b; margin-bottom: 5px; font-weight: bold; text-transform: uppercase;">Puntaje Final</p>
+                <p style="font-size: 60px; font-weight: 900; margin: 0; color: #244b5a;"><span id="rep-puntos"></span> <span style="font-size: 30px; color: #94a3b8;">/ 4</span></p>
+                <p id="rep-mensaje" style="font-size: 20px; font-weight: bold; color: #db6015; margin-top: 10px;"></p>
+            </div>
+            
+            <div id="rep-detalles" style="font-size: 15px; line-height: 1.6;">
+                <!-- Aquí se inyectan las respuestas -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Script de Lógica -->
+    <script>
+        // Variables globales
+        let nombre = "";
+        let puntos = 0;
+        let preguntaActual = 1;
+        const totalPreguntas = 4;
+        let registroRespuestas = []; 
+        // registroRespuestas guardará objetos: { pregunta: "...", seleccion: "...", correcto: true/false }
+
+        const textosPreguntas = [
+            "¿Qué grupo de alimentos nos proporciona vitaminas y minerales para crear un 'escudo protector' contra las enfermedades?",
+            "Verdadero o Falso: 'Una dieta balanceada significa que debo dejar de comer por completo para estar saludable.'",
+            "Si vas a tener una clase de Educación Física y necesitas mucha energía para correr y saltar, ¿qué nutriente es tu mejor aliado?",
+            "Analiza la siguiente comida: 'Pescado a la plancha, arroz y ensalada de zanahoria'. ¿Es una comida balanceada?"
+        ];
+
+        function iniciarTarea() {
+            const inputNombre = document.getElementById("nombreEstudiante").value.trim();
+            if (inputNombre === "") {
+                document.getElementById("errorNombre").classList.remove("oculto");
+                document.getElementById("nombreEstudiante").focus();
+                return;
+            }
+
+            nombre = inputNombre;
+            document.getElementById("errorNombre").classList.add("oculto");
+            
+            // Ocultar inicio, mostrar preguntas
+            document.getElementById("pantalla-inicio").classList.add("oculto");
+            document.getElementById("pantalla-preguntas").classList.remove("oculto");
+            
+            actualizarProgreso();
+        }
+
+        function responder(numPregunta, esCorrecto, textoRespuesta) {
+            // Guardar puntaje y registro
+            if (esCorrecto) {
+                puntos++;
+            }
+
+            registroRespuestas.push({
+                pregunta: textosPreguntas[numPregunta - 1],
+                seleccion: textoRespuesta,
+                correcto: esCorrecto
+            });
+
+            // Ocultar pregunta actual
+            document.getElementById(`pregunta-${numPregunta}`).classList.add("oculto");
+
+            // Avanzar a la siguiente o terminar
+            if (numPregunta < totalPreguntas) {
+                preguntaActual++;
+                document.getElementById(`pregunta-${preguntaActual}`).classList.remove("oculto");
+                actualizarProgreso();
+            } else {
+                mostrarResultados();
+            }
+        }
+
+        function actualizarProgreso() {
+            document.getElementById("texto-progreso").innerText = `Pregunta ${preguntaActual} de ${totalPreguntas}`;
+            const porcentaje = ((preguntaActual - 1) / totalPreguntas) * 100;
+            document.getElementById("barra-progreso").style.width = `${porcentaje}%`;
+        }
+
+        function mostrarResultados() {
+            document.getElementById("pantalla-preguntas").classList.add("oculto");
+            document.getElementById("pantalla-resultados").classList.remove("oculto");
+
+            document.getElementById("res-nombre").innerText = nombre;
+            document.getElementById("puntuacion-final").innerText = puntos;
+
+            // Cambiar icono según puntuación
+            const icono = document.getElementById("icono-resultado");
+            if (puntos === 4) {
+                icono.innerText = "🌟🏆🌟";
+            } else if (puntos >= 2) {
+                icono.innerText = "👍✨";
+                // Dar opción de reintentar si no sacó 4
+                document.getElementById("btnReiniciar").classList.remove("hidden");
+            } else {
+                icono.innerText = "💪📚";
+                document.getElementById("btnReiniciar").classList.remove("hidden");
+            }
+        }
+
+        function descargarReporte() {
+            // Cambiar temporalmente el texto del botón
+            const btnDescarga = document.querySelector("button[onclick='descargarReporte()']");
+            const originalHTML = btnDescarga.innerHTML;
+            btnDescarga.innerHTML = "⏳ Generando imagen...";
+            btnDescarga.disabled = true;
+
+            // Obtener la fecha actual
+            const fecha = new Date();
+            const fechaFormateada = fecha.toLocaleDateString('es-ES', { 
+                year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute:'2-digit' 
+            });
+
+            // Poblar los datos en la plantilla oculta
+            document.getElementById("rep-nombre").innerText = nombre;
+            document.getElementById("rep-fecha").innerText = fechaFormateada;
+            document.getElementById("rep-puntos").innerText = puntos;
+
+            // Mensaje según puntaje
+            let mensaje = "";
+            if (puntos === 4) mensaje = "¡Excelente trabajo! Dominas el tema a la perfección. 🌟";
+            else if (puntos >= 2) mensaje = "Buen trabajo, aunque hay algunos detalles que repasar. 👍";
+            else mensaje = "Te recomendamos repasar la guía interactiva nuevamente. 💪";
+            document.getElementById("rep-mensaje").innerText = mensaje;
+
+            // Detalle de respuestas
+            let detallesHTML = "<h3 style='border-bottom: 2px solid #e2e8f0; padding-bottom: 10px; margin-bottom: 20px; color: #244b5a;'>Desglose de respuestas:</h3>";
+            registroRespuestas.forEach((item, index) => {
+                const colorCorrecto = item.correcto ? "#16a34a" : "#dc2626"; // Verde o Rojo
+                const textoCorrecto = item.correcto ? "✔️ CORRECTO (1 pt)" : "❌ INCORRECTO (0 pts)";
+                detallesHTML += `
+                    <div style="margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px dashed #cbd5e1;">
+                        <p style="margin: 0 0 6px 0; font-weight: bold; color: #334155;">Pregunta ${index + 1}: ${item.pregunta}</p>
+                        <p style="margin: 0 0 6px 0; color: #64748b;">Tu respuesta: <span style="color: #0f172a; font-weight: 500;">${item.seleccion}</span></p>
+                        <p style="margin: 0; font-weight: bold; color: ${colorCorrecto};">${textoCorrecto}</p>
+                    </div>
+                `;
+            });
+            document.getElementById("rep-detalles").innerHTML = detallesHTML;
+
+            // Generar el PNG utilizando html2canvas
+            const reporteVisual = document.getElementById("reporte-visual");
+            
+            html2canvas(reporteVisual, {
+                scale: 2, // Aumenta la resolución de la imagen (más nítida)
+                backgroundColor: "#f0f8ff", // Fondo azul claro de la identidad
+                logging: false
+            }).then(canvas => {
+                // Restaurar el botón original
+                btnDescarga.innerHTML = originalHTML;
+                btnDescarga.disabled = false;
+
+                // Crear enlace de descarga con la imagen renderizada
+                const link = document.createElement("a");
+                const url = canvas.toDataURL("image/png");
+                const nombreArchivo = `Tarea_DietaBalanceada_${nombre.replace(/\s+/g, '_')}.png`;
+                
+                link.setAttribute("href", url);
+                link.setAttribute("download", nombreArchivo);
+                link.style.visibility = 'hidden';
+                
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }).catch(error => {
+                console.error("Error al crear la imagen:", error);
+                alert("Ocurrió un error al generar tu reporte visual. Inténtalo de nuevo.");
+                btnDescarga.innerHTML = originalHTML;
+                btnDescarga.disabled = false;
+            });
+        }
+
+        function reiniciarTarea() {
+            // Resetear variables
+            puntos = 0;
+            preguntaActual = 1;
+            registroRespuestas = [];
+            
+            // Ocultar resultados, mostrar pregunta 1
+            document.getElementById("pantalla-resultados").classList.add("oculto");
+            document.getElementById("pantalla-preguntas").classList.remove("oculto");
+            
+            // Asegurarnos de que solo la pregunta 1 esté visible
+            for(let i=1; i<=totalPreguntas; i++){
+                document.getElementById(`pregunta-${i}`).classList.add("oculto");
+            }
+            document.getElementById("pregunta-1").classList.remove("oculto");
+            
+            actualizarProgreso();
+        }
+    </script>
+</body>
+</html>
